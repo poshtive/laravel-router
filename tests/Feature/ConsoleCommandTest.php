@@ -39,6 +39,28 @@ class ConsoleCommandTest extends TestCase
             ->assertExitCode(0);
     }
 
+    public function test_check_skips_traits_interfaces_and_enums_as_info(): void
+    {
+        config()->set('router.groups', [
+            'members' => [
+                'paths' => [$this->fixturePath('NonClass/Controllers')],
+                'namespace' => 'Tests\\Fixtures\\NonClass\\Controllers',
+                'not_patterns' => ['MisplacedController.php'],
+            ],
+        ]);
+
+        $exitCode = Artisan::call('router:check', ['--json' => true]);
+        $result = json_decode(Artisan::output(), true);
+
+        $this->assertSame(0, $exitCode);
+        $this->assertSame(1, $result['routes']);
+        $this->assertSame([
+            ['controller_not_class', 'info', 'Concerns/HasMembers.php'],
+            ['controller_not_class', 'info', 'Concerns/ListsMembers.php'],
+            ['controller_not_class', 'info', 'Concerns/MemberStatus.php'],
+        ], array_map(fn (array $diagnostic): array => [$diagnostic['code'], $diagnostic['severity'], $diagnostic['path']], $result['diagnostics']));
+    }
+
     public function test_check_fails_on_warnings_and_errors(): void
     {
         config()->set('router.groups', [

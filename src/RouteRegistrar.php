@@ -38,7 +38,17 @@ class RouteRegistrar
             $path = ControllerPath::of($file, $group->pluralize);
             $className = $namespace.'\\'.Path::toNamespace($path->relative);
 
-            if (! class_exists($className)) {
+            // Autoload once: Composer includes the file on every failed lookup, which
+            // is fatal when the file declares a class under another name.
+            $isClass = class_exists($className);
+
+            if (trait_exists($className, false) || interface_exists($className, false) || enum_exists($className, false)) {
+                $this->report('controller_not_class', Severity::Info, sprintf('Skipped [%s] because it is a trait, interface, or enum.', $className), $group->name, $path->relative);
+
+                continue;
+            }
+
+            if (! $isClass) {
                 $this->report('controller_unloadable', Severity::Warning, sprintf('Class [%s] could not be loaded from [%s].', $className, $path->relative), $group->name, $path->relative);
 
                 continue;

@@ -63,7 +63,7 @@ controller action it concerns.
 
 | Severity | Examples |
 | --- | --- |
-| `info` | `route_skipped` (`#[DoNotDiscover]`, `#[LocalOnly]`, `#[Only]`/`#[Except]`), `controller_abstract` |
+| `info` | `route_skipped` (`#[DoNotDiscover]`, `#[LocalOnly]`, `#[Only]`/`#[Except]`), `controller_abstract`, `controller_not_class` (traits, interfaces, enums) |
 | `warning` | `discovery_path_missing`, `discovery_path_invalid`, `discovery_namespace_missing`, `controller_unloadable`, `action_filter_unknown` |
 | `error` | `route_invalid`, `route_duplicate_name`, `route_duplicate_signature` |
 
