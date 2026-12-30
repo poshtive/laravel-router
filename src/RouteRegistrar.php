@@ -38,8 +38,8 @@ class RouteRegistrar
             $path = ControllerPath::of($file, $group->pluralize);
             $className = $namespace.'\\'.Path::toNamespace($path->relative);
 
-            // Autoload once: Composer includes the file on every failed lookup, which
-            // is fatal when the file declares a class under another name.
+            // Only this check may trigger autoloading. Repeating it would redeclare
+            // the class in files whose namespace does not match their path.
             $isClass = class_exists($className);
 
             if (trait_exists($className, false) || interface_exists($className, false) || enum_exists($className, false)) {
