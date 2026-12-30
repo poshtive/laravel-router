@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Fixed traits and interfaces in discovery paths being reported as `controller_unloadable` warnings, which were logged and made `router:check` fail. They are now skipped with a `controller_not_class` info diagnostic.
+- Fixed public enum methods in discovery paths being registered as routes. Enums are now skipped with the same diagnostic.
+
 ## 3.0.0 - 2026-11-21
 
 v3 focuses the package on turning controller folders and method signatures into plain Laravel routes that follow Laravel's resource conventions. See the [v2 to v3 upgrade guide](docs/upgrade-v2-to-v3.md).

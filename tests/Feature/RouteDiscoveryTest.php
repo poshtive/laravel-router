@@ -403,6 +403,24 @@ class RouteDiscoveryTest extends TestCase
         $this->assertStringContainsString('could not be loaded', implode("\n", $manager->diagnostics()));
     }
 
+    public function test_controller_with_mismatched_namespace_is_reported_as_unloadable(): void
+    {
+        $manager = app(RouteDiscoveryManager::class);
+        $manager->discover([
+            'misplaced' => [
+                'paths' => [$this->fixturePath('NonClass/Controllers')],
+                'namespace' => 'Tests\\Fixtures\\NonClass\\Controllers',
+                'patterns' => ['MisplacedController.php'],
+            ],
+        ]);
+
+        $diagnostics = $manager->diagnostics();
+        $last = end($diagnostics);
+        $this->assertInstanceOf(Diagnostic::class, $last);
+        $this->assertSame('controller_unloadable', $last->code);
+        $this->assertSame(Severity::Warning, $last->severity);
+    }
+
     public function test_missing_discovery_path_generates_structured_diagnostic(): void
     {
         app()->forgetInstance(RouteDiscoveryManager::class);
